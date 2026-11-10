@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Home, Map, Globe, BookOpen, Rocket, Loader2 } from "lucide-react";
+import { Users, Home, Map, Globe, BookOpen } from "lucide-react";
 
 import SpaceBackground from "./components/SpaceBackground";
 import Header from "./components/Header";
 import PredictionForm from "./components/PredictionForm";
+import type { PredictionFields } from "./components/PredictionForm";
 import ResultsCard from "./components/ResultsCard";
+import type { PredictionResult } from "./components/ResultsCard";
 import LightCurveChart from "./components/LightCurveChart";
 import Footer from "./components/Footer";
 import MissionBriefing from "./components/MissionBriefing";
@@ -21,15 +23,10 @@ const PlanetAnalysis = lazy(() => import("./components/PlanetAnalysis"));
 const MissionLogbook = lazy(() => import("./components/MissionLogbook"));
 
 // API Configuration
-const API_BASE_URL = "https://exoneural-backend-repo-b2x7.onrender.com";
+const API_BASE_URL = import.meta.env.VITE_API_URL || (
+  import.meta.env.DEV ? "http://localhost:5000" : "https://exoneural-backend-repo-b2x7.onrender.com"
+);
 
-
-interface PredictionResult {
-  prediction: string;
-  confidence: number;
-  status?: string;
-  error?: string;
-}
 
 interface Planet {
   id: string;
@@ -46,17 +43,16 @@ interface Planet {
   classification: 'confirmed' | 'candidate' | 'false-positive'; 
   discoveryDate: string;
   notes?: string;
-  inputData?: any; // Store original input for reference
-  rawPrediction?: string; // NEW: Store raw string from API
-  probabilities?: any; // NEW: Store raw probabilities object/array from API
+  inputData?: PredictionFields;
+  rawPrediction?: string;
+  probabilities?: PredictionResult['probabilities'];
 }
 
 function App() {
   // AUDIO SETUP
   const audioRef = useRef<HTMLAudioElement>(null); // Ref for the audio element
-  const [audioPlaying, setAudioPlaying] = useState(false); // State to track playback
-
   const [result, setResult] = useState<PredictionResult | null>(null);
+  const [batchResults, setBatchResults] = useState<PredictionResult[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showMessage, setShowMessage] = useState(false);
@@ -68,25 +64,13 @@ function App() {
 
   // Planet discovery state
   const [discoveredPlanets, setDiscoveredPlanets] = useState<Planet[]>([]);
-  const [selectedPlanet, setSelectedPlanet] = useState<Planet | null>(null);
-
-  // Function to handle user interaction for audio playback
-  const handleUserInteraction = () => {
-    if (audioRef.current && !audioPlaying) {
-      audioRef.current.play().then(() => {
-        setAudioPlaying(true);
-      }).catch(e => {
-        console.log("Autoplay blocked. User interaction required:", e);
-        // Optionally, you could show a visible "Play Music" button here
-      });
-    }
-    // Remove the event listener after the first interaction
-    document.removeEventListener('click', handleUserInteraction);
-  };
-  
-  // Add listener to attempt playback on first interaction (e.g., click)
   useEffect(() => {
-    document.addEventListener('click', handleUserInteraction);
+    const handleUserInteraction = () => {
+      audioRef.current?.play().catch(error => {
+        console.log("Autoplay blocked. User interaction required:", error);
+      });
+    };
+    document.addEventListener('click', handleUserInteraction, { once: true });
     return () => {
       document.removeEventListener('click', handleUserInteraction);
     };
@@ -116,24 +100,22 @@ function App() {
     return 'false-positive';
   };
 
-  // Get classification label (UPDATED to match new classifications)
-  const getClassificationLabel = (classification: string): string => {
-    switch (classification) {
-      case 'confirmed': return 'Confirmed Exoplanet';
-      case 'candidate': return 'Candidate World';
-      case 'false-positive': return 'False Positive Signal';
-      default: return 'Unknown';
-    }
-  };
-
-  const handlePredict = async (data: any) => {
+  const handlePredict = async (data: PredictionFields | PredictionFields[]) => {
     setLoading(true);
     setError(null);
+    setResult(null);
+    setBatchResults(null);
     setShowMessage(false);
 
     try {
-      // Logic simplified to only handle single /predict request
-      const response = await axios.post(`${API_BASE_URL}/predict`, data);
+      if (Array.isArray(data)) {
+        const response = await axios.post<{ results: PredictionResult[] }>(
+          `${API_BASE_URL}/batch_predict`, { data },
+        );
+        setBatchResults(response.data.results);
+        return;
+      }
+      const response = await axios.post<PredictionResult>(`${API_BASE_URL}/predict`, data);
       const predictionData = response.data;
 
       setResult(predictionData);
@@ -144,13 +126,13 @@ function App() {
         const newPlanet: Planet = {
           id: `planet-${Date.now()}`,
           name: generatePlanetName(discoveredPlanets.length),
-          mass: parseFloat(data.koi_prad) || 1.0, 
-          radius: parseFloat(data.koi_prad) || 1.0, 
-          orbitalPeriod: parseFloat(data.koi_period) || 365,
-          distance: parseFloat(data.koi_sma) || 1.0,
-          equilibriumTemp: parseFloat(data.koi_teq) || 288,
-          stellarTemp: parseFloat(data.koi_steff) || 5778,
-          stellarRadius: parseFloat(data.koi_srad) || 1.0,
+          mass: data.koi_prad || 1.0,
+          radius: data.koi_prad || 1.0,
+          orbitalPeriod: data.koi_period || 365,
+          distance: data.koi_sma || 1.0,
+          equilibriumTemp: data.koi_teq || 288,
+          stellarTemp: data.koi_steff || 5778,
+          stellarRadius: data.koi_srad || 1.0,
           detectionConfidence: predictionData.confidence,
           classification: classification,
           discoveryDate: new Date().toISOString(),
@@ -161,16 +143,17 @@ function App() {
         };
 
         setDiscoveredPlanets(prev => [...prev, newPlanet]);
-        setSelectedPlanet(newPlanet);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Prediction error:", err);
 
       let errorMessage = "Unexpected error occurred";
-      if (err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      } else if (err.code === "ECONNREFUSED" || err.message.includes("Network Error")) {
-        errorMessage = "Cannot connect to backend. Ensure Flask server is running on port 5000.";
+      if (axios.isAxiosError<{ error?: string }>(err)) {
+        if (err.response?.data?.error) {
+          errorMessage = err.response.data.error;
+        } else if (err.code === "ECONNREFUSED" || err.code === "ERR_NETWORK") {
+          errorMessage = "Cannot connect to the prediction API.";
+        }
       }
       setError(errorMessage);
       setResult({
@@ -201,8 +184,7 @@ function App() {
     setShowMessage(false);
   };
 
-  const handleSelectPlanet = (planet: Planet) => {
-    setSelectedPlanet(planet);
+  const handleSelectPlanet = () => {
     setCurrentPage("analysis");
   };
 
@@ -404,11 +386,20 @@ function App() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
               <PredictionForm onPredict={handlePredict} loading={loading} />
-              <ResultsCard 
-                result={result} 
-                loading={loading} 
-                onViewInMap={handleViewInMap}
-              />
+              {batchResults ? (
+                <section className="rounded-2xl border border-purple-500/50 bg-gray-900/80 p-6 text-white">
+                  <h2 className="text-xl font-semibold">Batch results</h2>
+                  <ol className="mt-4 max-h-80 list-decimal space-y-2 overflow-auto pl-6">
+                    {batchResults.map((row, index) => (
+                      <li key={index}>
+                        {row.error || `${row.prediction} · ${(row.confidence * 100).toFixed(1)}%`}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ) : (
+                <ResultsCard result={result} loading={loading} onViewInMap={handleViewInMap} />
+              )}
             </div>
 
             <LightCurveChart />
@@ -428,10 +419,7 @@ function App() {
 
         {currentPage === "analysis" && (
           <Suspense fallback={<LoadingSpinner message="Loading Analysis Dashboard..." size="lg" />}>
-            <PlanetAnalysis 
-              planets={discoveredPlanets}
-              onSelectPlanet={handleSelectPlanet}
-            />
+            <PlanetAnalysis planets={discoveredPlanets} />
           </Suspense>
         )}
 

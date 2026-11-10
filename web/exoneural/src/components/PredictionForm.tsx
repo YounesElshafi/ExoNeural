@@ -97,8 +97,10 @@ interface Hyperparameters {
     learning_rate: string;
 }
 
+export type PredictionFields = Record<string, number>;
+
 interface PredictionFormProps {
-  onPredict: (data: any) => void;
+  onPredict: (data: PredictionFields | PredictionFields[]) => void;
   loading: boolean;
 }
 
@@ -106,12 +108,7 @@ interface PredictionFormProps {
 // STEP 3: FEATURE INPUT COMPONENT (Reusing your original form logic)
 // ====================================================================
 
-interface Step3Props extends PredictionFormProps {
-    selectedModel: ModelName;
-    hyperparams: Hyperparameters;
-}
-
-const Step3FeatureInput: React.FC<Step3Props> = ({ onPredict, loading, selectedModel, hyperparams }) => {
+const Step3FeatureInput: React.FC<PredictionFormProps> = ({ onPredict, loading }) => {
   const [formData, setFormData] = useState(
     PARAMS.reduce((acc, p) => ({ ...acc, [p.name]: '' }), {}) as Record<string, string | number>
   );
@@ -148,18 +145,7 @@ const Step3FeatureInput: React.FC<Step3Props> = ({ onPredict, loading, selectedM
         parsedFeatures[key] = value === '' ? NaN : parseFloat(String(value)); 
     }
 
-    // 2. Add the selected model and its hyperparameters (if applicable) to the final data
-    const predictionData = {
-        ...parsedFeatures,
-        model_name: selectedModel,
-        ...(selectedModel !== 'Ensemble' && {
-            n_estimators: parseInt(hyperparams.n_estimators),
-            max_depth: parseInt(hyperparams.max_depth),
-            learning_rate: parseFloat(hyperparams.learning_rate),
-        })
-    };
-
-    onPredict(predictionData);
+    onPredict(parsedFeatures);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -179,14 +165,7 @@ const Step3FeatureInput: React.FC<Step3Props> = ({ onPredict, loading, selectedM
 
         const data = rows.slice(1).map(row => {
           const values = row.split(',').map(v => v.trim());
-          const obj: any = {
-            model_name: selectedModel,
-            ...(selectedModel !== 'Ensemble' && {
-                n_estimators: parseInt(hyperparams.n_estimators),
-                max_depth: parseInt(hyperparams.max_depth),
-                learning_rate: parseFloat(hyperparams.learning_rate),
-            })
-          };
+          const obj: PredictionFields = {};
           expectedHeaders.forEach((h) => {
             const headerIndex = headers.indexOf(h);
             const value = (headerIndex !== -1 && values[headerIndex] !== undefined) 
@@ -197,7 +176,7 @@ const Step3FeatureInput: React.FC<Step3Props> = ({ onPredict, loading, selectedM
           return obj;
         });
 
-        onPredict({ data, batch: true });
+        onPredict(data);
       };
       reader.readAsText(file);
     }
@@ -214,16 +193,8 @@ const Step3FeatureInput: React.FC<Step3Props> = ({ onPredict, loading, selectedM
       transition={{ duration: 0.6 }}
       className="space-y-6"
     >
-        {/* Model & Hyperparameter Summary */}
         <div className="bg-gray-800/50 p-4 rounded-xl border border-purple-500/50 text-sm">
-            <p className="font-semibold text-purple-300">Selected Model: <span className="text-white">{selectedModel}</span></p>
-            {selectedModel !== 'Ensemble' && (
-                <div className="text-gray-400 mt-1">
-                    <span className="mr-3">N_Estimators: <span className="text-cyan-400">{hyperparams.n_estimators}</span></span>
-                    <span className="mr-3">Max_Depth: <span className="text-cyan-400">{hyperparams.max_depth}</span></span>
-                    <span>Learning_Rate: <span className="text-cyan-400">{hyperparams.learning_rate}</span></span>
-                </div>
-            )}
+            <p className="font-semibold text-purple-300">Live predictions use the bundled LightGBM model.</p>
         </div>
 
         {/* Input method selector */}
@@ -603,8 +574,6 @@ const PredictionForm: React.FC<PredictionFormProps> = ({ onPredict, loading }) =
                     <Step3FeatureInput 
                         onPredict={onPredict}
                         loading={loading}
-                        selectedModel={selectedModel}
-                        hyperparams={hyperparams}
                     />
                 );
             default:

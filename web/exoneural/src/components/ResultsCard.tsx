@@ -2,18 +2,23 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, AlertTriangle, XCircle, Zap, Globe, Loader2 } from 'lucide-react';
 
-interface PredictionResult {
+export interface PredictionResult {
   prediction: string;
   confidence: number;
   status?: string;
   error?: string;
-  // تم التحديث: إضافة توزيع الاحتمالات من الموديل
   probabilities?: {
-    'False Positive': number;
-    'Candidate Exoplanet': number;
-    'Confirmed Exoplanet': number;
+    false_positive: number;
+    candidate: number;
+    confirmed: number;
   };
 }
+
+const probabilityLabels = {
+  false_positive: 'False Positive',
+  candidate: 'Candidate Exoplanet',
+  confirmed: 'Confirmed Exoplanet',
+} satisfies Record<keyof NonNullable<PredictionResult['probabilities']>, string>;
 
 interface ResultsCardProps {
   result: PredictionResult | null;
@@ -190,13 +195,8 @@ const ResultsCard: React.FC<ResultsCardProps> = ({ result, loading, onViewInMap 
                             Probabilities
                         </p>
                         <div className="space-y-2 text-sm">
-                            {/* Display probabilities in a fixed, logical order */}
-                            {Object.entries(result.probabilities)
-                                .sort(([keyA], [keyB]) => {
-                                    const order = ['False Positive', 'Candidate Exoplanet', 'Confirmed Exoplanet'];
-                                    return order.indexOf(keyA) - order.indexOf(keyB);
-                                })
-                                .map(([label, probability]) => {
+                            {Object.entries(result.probabilities).map(([key, probability]) => {
+                                    const label = probabilityLabels[key as keyof typeof probabilityLabels] ?? key;
                                     const isPrediction = label === result.prediction;
                                     const colorClass = isPrediction ? 'text-cyan-400' : 'text-gray-400';
 

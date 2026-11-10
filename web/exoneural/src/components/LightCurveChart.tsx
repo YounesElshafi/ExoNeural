@@ -36,15 +36,20 @@ const LightCurveChart: React.FC = () => {
 
   const data = generateLightCurveData();
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
+  const CustomTooltip = ({ active, payload, label }: {
+    active?: boolean;
+    payload?: { value?: number }[];
+    label?: number;
+  }) => {
+    const value = payload?.[0]?.value;
+    if (active && typeof label === 'number' && typeof value === 'number') {
       return (
         <div className="bg-gray-800/90 backdrop-blur-sm border border-purple-500/30 rounded-lg p-3 shadow-xl">
           <p className="text-white text-sm">
             Time: <span className="text-cyan-400">{label.toFixed(2)} days</span>
           </p>
           <p className="text-white text-sm">
-            Brightness: <span className="text-purple-400">{payload[0].value.toFixed(4)}</span>
+            Brightness: <span className="text-purple-400">{value.toFixed(4)}</span>
           </p>
         </div>
       );

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     build:
@@ -29,16 +27,16 @@ services:
     build:
       context: ./web/exoneural
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
     container_name: exoneural-frontend
     ports:
       - "80:80"
-    environment:
-      - VITE_API_URL=http://localhost:5000
     depends_on:
       - backend
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 30s
       timeout: 10s
       retries: 3

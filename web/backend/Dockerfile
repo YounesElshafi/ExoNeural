@@ -14,6 +14,7 @@ ENV FLASK_DEBUG=False
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         gcc \
+        curl \
         g++ \
         libc6-dev \
         libffi-dev \

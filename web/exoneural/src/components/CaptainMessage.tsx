@@ -14,7 +14,6 @@ const CaptainMessage: React.FC<CaptainMessageProps> = ({ prediction, confidence,
   // Check for specific prediction types to tailor the message
   const isConfirmedExoplanet = prediction === 'Confirmed Exoplanet';
   const isFalsePositive = prediction === 'False Positive';
-  const isCandidate = prediction === 'Candidate Exoplanet';
   
   const commanderAvatarSource = "/OIP-removebg-preview.jpg"; // Using the single image as requested
   

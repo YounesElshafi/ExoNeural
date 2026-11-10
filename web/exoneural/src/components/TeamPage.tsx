@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { User, Code, Database, Brain, Rocket, Star } from 'lucide-react';
+import { Code, Database, Brain, Rocket, Star } from 'lucide-react';
 
 interface TeamMember {
   name: string;
@@ -124,7 +124,7 @@ const TeamPage: React.FC = () => {
           animate="visible"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {teamMembers.map((member, index) => (
+          {teamMembers.map(member => (
             <motion.div
               key={member.name}
               variants={itemVariants}

@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { Search, Filter, Globe, Layers, ZoomIn, ZoomOut, TrendingUp, Menu, X } from 'lucide-react';
+import { Search, Filter, Layers, ZoomIn, ZoomOut, TrendingUp, Menu, X } from 'lucide-react';
 
 export default function GalaxyMap({ planets = [], onSelectPlanet }) {
   const [selectedPlanet, setSelectedPlanet] = useState(null);

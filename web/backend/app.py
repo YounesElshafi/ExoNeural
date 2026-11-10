@@ -19,6 +19,7 @@ import joblib
 import logging
 import os
 from datetime import timedelta
+from pathlib import Path
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -51,8 +52,8 @@ else:
 
 # Rate limiting
 limiter = Limiter(
-    app,
     key_func=get_remote_address,
+    app=app,
     default_limits=[f"{os.getenv('RATE_LIMIT_PER_MINUTE', '60')} per minute"]
 )
 
@@ -86,9 +87,10 @@ class ExoplanetPredictor:
     def load_models(self):
         """Load the LightGBM model and preprocessing objects"""
         try:
-            model_path = "exoplanet_model_multiclass.pkl"
-            scaler_path = "scaler.pkl"
-            imputer_path = "imputer.pkl"
+            model_dir = Path(__file__).resolve().parent
+            model_path = model_dir / "exoplanet_model_multiclass.pkl"
+            scaler_path = model_dir / "scaler.pkl"
+            imputer_path = model_dir / "imputer.pkl"
 
             if os.path.exists(model_path):
                 self.model = joblib.load(model_path)
@@ -256,7 +258,7 @@ def predict_exoplanet():
         if not request.is_json:
             return jsonify({"error": "Request must be JSON", "status": "error"}), 400
 
-        data = request.get_json()
+        data = request.get_json(silent=True)
         
         # Validate input using Marshmallow schema
         try:
@@ -270,6 +272,10 @@ def predict_exoplanet():
 
         # Make prediction
         result = predictor.predict(validated_data)
+        if result.get("error"):
+            code = 500 if predictor.model_loaded else 503
+            message = "Prediction failed" if predictor.model_loaded else "Model unavailable"
+            return jsonify({"error": message, "status": "error"}), code
 
         # Add metadata
         result.update({
@@ -299,7 +305,7 @@ def batch_predict():
         if not request.is_json:
             return jsonify({"error": "Request must be JSON", "status": "error"}), 400
 
-        data = request.get_json()
+        data = request.get_json(silent=True)
         
         # Validate input using Marshmallow schema
         try:
@@ -311,10 +317,15 @@ def batch_predict():
                 "status": "error"
             }), 400
 
+        if not predictor.model_loaded:
+            return jsonify({"error": "Model unavailable", "status": "error"}), 503
+
         results = []
         for i, item in enumerate(validated_data['data']):
             try:
                 result = predictor.predict(item)
+                if result.get("error"):
+                    result["error"] = "Prediction failed"
                 result['row_index'] = i
                 results.append(result)
             except Exception as e:
@@ -323,7 +334,7 @@ def batch_predict():
                     "row_index": i,
                     "prediction": "Error",
                     "confidence": 0.0,
-                    "error": str(e)
+                    "error": "Prediction failed"
                 })
 
         logger.info(f"Batch prediction completed: {len(results)} items processed")
@@ -339,8 +350,8 @@ def batch_predict():
 
 if __name__ == '__main__':
     # Get configuration from environment variables
-    debug_mode = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
-    host = os.getenv('API_HOST', '0.0.0.0')
+    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
+    host = os.getenv('API_HOST', '127.0.0.1')
     port = int(os.getenv('API_PORT', '5000'))
     
     logger.info("🚀 Starting ExoNeural API server...")

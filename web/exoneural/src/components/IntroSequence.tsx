@@ -2,6 +2,43 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 
+const scenes = [
+  {
+    id: 0,
+    duration: 6000, // Duration for this visual scene
+    text: "This is ExoNeural...",
+    subtext: "a mission born from curiosity and powered by NASA's open data",
+    visual: 'galaxy-zoom'
+  },
+  {
+    id: 1,
+    duration: 7000, // Duration for this visual scene
+    text: "For decades, telescopes like Kepler, K2, and TESS have scanned the skies...",
+    subtext: "collecting light curves — the tiny dips of starlight that reveal hidden worlds",
+    visual: 'constellations'
+  },
+  {
+    id: 2,
+    duration: 6000, // Duration for this visual scene
+    text: "But inside this data, thousands of planets remain undiscovered.",
+    subtext: "Worlds orbiting distant suns, waiting for explorers to find them",
+    visual: 'light-curve'
+  },
+  {
+    id: 3,
+    duration: 7000, // Duration for this visual scene
+    text: "What if YOU could be the next planet discoverer?",
+    subtext: "Not a scientist in a lab... not an astronaut in space... but right here, through our app",
+    visual: 'mission-patch'
+  },
+  {
+    id: 4,
+    duration: 6000, // Duration for this visual scene
+
+    visual: 'app-reveal'
+  }
+];
+
 export default function CinematicIntro({ onComplete }) {
   const [currentScene, setCurrentScene] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(true); // Audio ON by default
@@ -13,44 +50,6 @@ export default function CinematicIntro({ onComplete }) {
   // Path to your single background audio file (should contain all voice-overs and music)
   // NOTE: For this to work in your environment, you must ensure this path is valid.
   const backgroundAudioPath = '/sounds/space-ambient.mp3';
-
-
-  const scenes = [
-    {
-      id: 0,
-      duration: 6000, // Duration for this visual scene
-      text: "This is ExoNeural...",
-      subtext: "a mission born from curiosity and powered by NASA's open data",
-      visual: 'galaxy-zoom'
-    },
-    {
-      id: 1,
-      duration: 7000, // Duration for this visual scene
-      text: "For decades, telescopes like Kepler, K2, and TESS have scanned the skies...",
-      subtext: "collecting light curves — the tiny dips of starlight that reveal hidden worlds",
-      visual: 'constellations'
-    },
-    {
-      id: 2,
-      duration: 6000, // Duration for this visual scene
-      text: "But inside this data, thousands of planets remain undiscovered.",
-      subtext: "Worlds orbiting distant suns, waiting for explorers to find them",
-      visual: 'light-curve'
-    },
-    {
-      id: 3,
-      duration: 7000, // Duration for this visual scene
-      text: "What if YOU could be the next planet discoverer?",
-      subtext: "Not a scientist in a lab... not an astronaut in space... but right here, through our app",
-      visual: 'mission-patch'
-    },
-    {
-      id: 4,
-      duration: 6000, // Duration for this visual scene
-     
-      visual: 'app-reveal'
-    }
-  ];
 
   // Effect for scene progression
   useEffect(() => {
@@ -73,7 +72,7 @@ export default function CinematicIntro({ onComplete }) {
     }
 
     return () => clearTimeout(timer);
-  }, [currentScene, skipIntro, onComplete, scenes]);
+  }, [currentScene, skipIntro, onComplete]);
 
 
   // Effect for managing the single background audio (initial load and toggling)

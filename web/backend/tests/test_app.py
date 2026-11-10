@@ -52,6 +52,17 @@ class TestHealthCheck:
         assert 'model_loaded' in data
 
 class TestPrediction:
+    def test_malformed_json_returns_bad_request(self, client):
+        response = client.post('/predict', data='{', content_type='application/json')
+        assert response.status_code == 400
+        assert response.get_json()['status'] == 'error'
+
+    def test_unavailable_model_returns_service_unavailable(self, client, sample_prediction_data, monkeypatch):
+        monkeypatch.setattr(predictor, 'model_loaded', False)
+        response = client.post('/predict', json=sample_prediction_data)
+        assert response.status_code == 503
+        assert response.get_json()['status'] == 'error'
+
     def test_predict_success(self, client, sample_prediction_data):
         """Test successful prediction."""
         response = client.post('/predict', 
