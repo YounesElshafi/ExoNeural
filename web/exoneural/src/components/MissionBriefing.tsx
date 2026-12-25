@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Rocket, Target, Telescope, Users, ChevronRight, Play } from 'lucide-react';
+import { Rocket, Target, Telescope, Users, ChevronRight, ChevronLeft, Play } from 'lucide-react';
 
 interface MissionBriefingProps {
   onComplete: () => void;
@@ -12,40 +12,40 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onComplete }) => {
 
   const briefingSlides = [
     {
-      icon: <Rocket className="w-16 h-16 text-cyan-400" />,
-      title: "Mission Briefing",
-      subtitle: "Captain, Welcome to ExoNeural Command",
-      content: "You are the captain of an advanced interstellar exploration vessel. Your mission: discover and catalog potentially habitable exoplanets using our state-of-the-art AI detection system.",
-      color: "from-cyan-600/20 to-blue-600/20 border-cyan-500/30"
+      icon: <Rocket className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.5} />,
+      title: 'Mission Briefing',
+      subtitle: 'ExoNeural Transit Observatory',
+      content:
+        'Explore and classify exoplanet candidates from Kepler Object of Interest (KOI) telemetry using trained gradient-boosted and ensemble models.',
     },
     {
-      icon: <Target className="w-16 h-16 text-purple-400" />,
-      title: "Mission Objectives",
-      subtitle: "Primary Directives",
-      content: "Utilize the ExoNeural AI system to analyze stellar light curves and identify exoplanet candidates. Each successful detection brings us closer to finding humanity's next home among the stars.",
-      color: "from-purple-600/20 to-pink-600/20 border-purple-500/30"
+      icon: <Target className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.5} />,
+      title: 'Objectives',
+      subtitle: 'Signal Separation',
+      content:
+        'Analyze 25 orbital, planetary, stellar, and photometric parameters to distinguish confirmed worlds from candidates and false positives.',
     },
     {
-      icon: <Telescope className="w-16 h-16 text-green-400" />,
-      title: "Equipment Status",
-      subtitle: "AI Detection Array Online",
-      content: "Your ship is equipped with the most advanced exoplanet detection AI ever created. Input orbital parameters, and the system will determine habitability potential with unprecedented accuracy.",
-      color: "from-green-600/20 to-emerald-600/20 border-green-500/30"
+      icon: <Telescope className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.5} />,
+      title: 'Instrumentation',
+      subtitle: '4 Classifier Pipelines',
+      content:
+        'Switch between LightGBM, XGBoost, Random Forest, and Ensemble models, inspect confidence distributions, and log discoveries to the Galaxy Map.',
     },
     {
-      icon: <Users className="w-16 h-16 text-orange-400" />,
-      title: "Crew Manifest",
-      subtitle: "ExoNeural Team Ready",
-      content: "Your expert crew of 5 specialists stands ready: ML engineers, data scientists, and researchers working together to advance humanity's reach into the cosmos.",
-      color: "from-orange-600/20 to-red-600/20 border-orange-500/30"
-    }
+      icon: <Users className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.5} />,
+      title: 'Crew Manifest',
+      subtitle: 'NASA Space Apps Challenge 2025',
+      content:
+        'Built by five machine learning engineers, data engineers, and researchers to make exoplanet transit screening transparent and interactive.',
+    },
   ];
 
   useEffect(() => {
     if (isAutoPlaying && currentSlide < briefingSlides.length - 1) {
       const timer = setTimeout(() => {
-        setCurrentSlide(prev => prev + 1);
-      }, 4000);
+        setCurrentSlide((prev) => prev + 1);
+      }, 4500);
       return () => clearTimeout(timer);
     }
   }, [currentSlide, isAutoPlaying, briefingSlides.length]);
@@ -53,175 +53,117 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onComplete }) => {
   const nextSlide = () => {
     setIsAutoPlaying(false);
     if (currentSlide < briefingSlides.length - 1) {
-      setCurrentSlide(prev => prev + 1);
+      setCurrentSlide((prev) => prev + 1);
     }
   };
 
   const prevSlide = () => {
     setIsAutoPlaying(false);
     if (currentSlide > 0) {
-      setCurrentSlide(prev => prev - 1);
+      setCurrentSlide((prev) => prev - 1);
     }
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-indigo-950 via-purple-950 to-black">
-      {/* Animated Background */}
-      <div className="absolute inset-0">
-        {/* Stars */}
-        {Array.from({ length: 50 }, (_, i) => (
-          <motion.div
-            key={i}
-            className="absolute bg-white rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${Math.random() * 3 + 1}px`,
-              height: `${Math.random() * 3 + 1}px`,
-            }}
-            animate={{
-              opacity: [0.3, 1, 0.3],
-              scale: [1, 1.2, 1],
-            }}
-            transition={{
-              duration: Math.random() * 3 + 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
-        
-        {/* Holographic Grid */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="w-full h-full" style={{
-            backgroundImage: `
-              linear-gradient(rgba(139, 92, 246, 0.3) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(139, 92, 246, 0.3) 1px, transparent 1px)
-            `,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-4xl w-full">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="max-w-2xl w-full space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span>Mission Briefing</span>
+          </div>
+          <button
+            type="button"
+            onClick={onComplete}
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
-            <h1 className="text-6xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4">
-              ExoNeural Command
-            </h1>
-            <p className="text-xl text-gray-300">
-              Interstellar Exploration Mission Briefing
-            </p>
-          </motion.div>
-
-          {/* Briefing Card */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, x: 100, rotateY: 15 }}
-              animate={{ opacity: 1, x: 0, rotateY: 0 }}
-              exit={{ opacity: 0, x: -100, rotateY: -15 }}
-              transition={{ duration: 0.6, ease: "easeInOut" }}
-              className={`bg-gradient-to-br ${briefingSlides[currentSlide].color} backdrop-blur-lg rounded-2xl p-12 border shadow-2xl`}
-            >
-              <div className="text-center mb-8">
-                <motion.div
-                  animate={{ rotate: [0, 5, -5, 0] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                  className="mb-6"
-                >
-                  {briefingSlides[currentSlide].icon}
-                </motion.div>
-                
-                <h2 className="text-4xl font-bold text-white mb-2">
-                  {briefingSlides[currentSlide].title}
-                </h2>
-                
-                <h3 className="text-xl text-gray-300 mb-6">
-                  {briefingSlides[currentSlide].subtitle}
-                </h3>
-                
-                <p className="text-lg text-gray-200 leading-relaxed max-w-2xl mx-auto">
-                  {briefingSlides[currentSlide].content}
-                </p>
-              </div>
-
-              {/* Progress Indicators */}
-              <div className="flex justify-center space-x-3 mb-8">
-                {briefingSlides.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      setCurrentSlide(index);
-                      setIsAutoPlaying(false);
-                    }}
-                    className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                      index === currentSlide
-                        ? 'bg-cyan-400 scale-125'
-                        : 'bg-gray-600 hover:bg-gray-500'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Navigation */}
-              <div className="flex justify-between items-center">
-                <button
-                  onClick={prevSlide}
-                  disabled={currentSlide === 0}
-                  className="flex items-center px-6 py-3 bg-gray-800/50 text-gray-300 rounded-lg hover:bg-gray-700/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Previous
-                </button>
-
-                {currentSlide === briefingSlides.length - 1 ? (
-                  <motion.button
-                    onClick={onComplete}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
-                  >
-                    <Play className="w-5 h-5 mr-2" />
-                    Begin Mission
-                  </motion.button>
-                ) : (
-                  <button
-                    onClick={nextSlide}
-                    className="flex items-center px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all duration-300"
-                  >
-                    Next
-                    <ChevronRight className="w-5 h-5 ml-2" />
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Auto-play indicator */}
-          {isAutoPlaying && currentSlide < briefingSlides.length - 1 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center mt-6"
-            >
-              <p className="text-gray-400 text-sm">
-                Auto-advancing in {4 - (Date.now() % 4000) / 1000 | 0} seconds...
-              </p>
-              <button
-                onClick={() => setIsAutoPlaying(false)}
-                className="text-cyan-400 hover:text-cyan-300 text-sm underline mt-1"
-              >
-                Stop auto-play
-              </button>
-            </motion.div>
-          )}
+            Skip to workbench
+          </button>
         </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="surface-panel p-8 sm:p-10 space-y-6"
+          >
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] flex items-center justify-center">
+                {briefingSlides[currentSlide].icon}
+              </div>
+              <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                {currentSlide + 1} / {briefingSlides.length}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-mono text-[var(--accent)]">
+                {briefingSlides[currentSlide].subtitle}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {briefingSlides[currentSlide].title}
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed pt-1">
+                {briefingSlides[currentSlide].content}
+              </p>
+            </div>
+
+            {/* Progress indicators */}
+            <div className="flex items-center gap-2 pt-2">
+              {briefingSlides.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-label={`Go to slide ${index + 1}`}
+                  onClick={() => {
+                    setCurrentSlide(index);
+                    setIsAutoPlaying(false);
+                  }}
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                    index === currentSlide
+                      ? 'w-8 bg-[var(--accent)]'
+                      : 'w-2 bg-[var(--bg-raised)] hover:bg-[var(--border-strong)]'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t border-[var(--border-hairline)]">
+              <button
+                type="button"
+                onClick={prevSlide}
+                disabled={currentSlide === 0}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-sm font-medium rounded-lg hover:border-[var(--border-strong)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+                Previous
+              </button>
+
+              {currentSlide === briefingSlides.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={onComplete}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--text-primary)] text-[var(--bg-deep)] text-sm font-medium rounded-lg hover:opacity-90 active:scale-[0.98] transition-[opacity,transform]"
+                >
+                  <Play className="w-4 h-4" strokeWidth={1.75} />
+                  Launch workbench
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={nextSlide}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[var(--text-primary)] text-[var(--bg-deep)] text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -10,12 +10,12 @@ describe('Header', () => {
 
   it('renders the subtitle', () => {
     render(<Header />)
-    expect(screen.getByText(/Advanced AI-powered exoplanet detection system/)).toBeInTheDocument()
+    expect(screen.getByText(/Exoplanet transit classification workbench/)).toBeInTheDocument()
   })
 
   it('renders the NASA Space Apps Challenge badge', () => {
     render(<Header />)
-    expect(screen.getByText('NASA Space Apps Challenge 2025')).toBeInTheDocument()
+    expect(screen.getByText(/NASA Space Apps Challenge 2025/)).toBeInTheDocument()
   })
 
   it('has proper accessibility attributes', () => {

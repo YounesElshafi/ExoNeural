@@ -67,16 +67,16 @@ export default function MissionLogbook({ planets = [], onSelectPlanet, onUpdateN
 
   if (planets.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-900 via-purple-900/30 to-slate-900 p-8">
-        <div className="text-center max-w-md">
-          <div className="mb-6">
-            <BookOpen className="w-24 h-24 mx-auto text-cyan-400 opacity-50" />
+      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-[var(--bg-page)] p-6">
+        <div className="text-center max-w-md surface-panel p-8">
+          <div className="w-12 h-12 rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] mx-auto mb-4">
+            <BookOpen className="w-6 h-6" strokeWidth={1.5} />
           </div>
-          <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 mb-4">
+          <h2 className="text-xl font-medium text-[var(--text-primary)] mb-2">
             Mission Logbook Empty
           </h2>
-          <p className="text-slate-400 mb-6">
-            Your exoplanet detection journey begins now. Use the Detection interface to analyze stellar data and discover new worlds. All detections will automatically appear in your logbook.
+          <p className="text-sm text-[var(--text-secondary)] mb-6">
+            Run a classification in Detection to record targets and notes in your mission logbook.
           </p>
           <div className="bg-slate-800/50 rounded-lg p-4 border border-cyan-500/30">
             <div className="text-sm text-slate-300 space-y-2">
@@ -109,59 +109,56 @@ export default function MissionLogbook({ planets = [], onSelectPlanet, onUpdateN
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-purple-900/30 to-slate-900 p-8">
+    <div className="min-h-screen bg-[var(--bg-page)] py-10 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 mb-4">
-            ExoNeural Mission Logbook
+        <div className="pb-6 mb-8 border-b border-[var(--border-hairline)]">
+          <h1 className="text-3xl font-medium tracking-[-0.02em] text-[var(--text-primary)] mb-1.5">
+            Mission Logbook
           </h1>
-          <p className="text-slate-400 text-lg">
-            Comprehensive record of AI-detected exoplanets and classification data
+          <p className="text-sm text-[var(--text-secondary)]">
+            Catalog of classified targets, confidence telemetry, and observer notes
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
-          <div className="bg-gradient-to-br from-cyan-500/20 to-transparent p-6 rounded-xl border border-cyan-500/30">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+          <div className="surface-card p-5">
             <div className="flex items-center justify-between mb-2">
-              <Globe className="w-8 h-8 text-cyan-400" />
-              <div className="text-3xl font-bold text-cyan-400">{stats.total}</div>
+              <Globe className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.5} />
+              <div className="text-2xl font-mono font-medium tabular-nums text-[var(--text-primary)]">{stats.total}</div>
             </div>
-            <div className="text-sm text-slate-400">Total Detections</div>
+            <div className="text-xs text-[var(--text-secondary)]">Total detections</div>
           </div>
           
-          <div className="bg-gradient-to-br from-green-500/20 to-transparent p-6 rounded-xl border border-green-500/30">
+          <div className="surface-card p-5">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 text-green-400" />
-              <div className="text-3xl font-bold text-green-400">{stats.confirmed}</div>
+              <CheckCircle className="w-4 h-4 text-[var(--status-confirmed)]" strokeWidth={1.5} />
+              <div className="text-2xl font-mono font-medium tabular-nums text-[var(--status-confirmed)]">{stats.confirmed}</div>
             </div>
-            <div className="text-sm text-slate-400">Confirmed</div>
-            <div className="text-xs text-green-400">Exoplanets</div>
+            <div className="text-xs text-[var(--text-secondary)]">Confirmed</div>
           </div>
           
-          <div className="bg-gradient-to-br from-yellow-500/20 to-transparent p-6 rounded-xl border border-yellow-500/30">
+          <div className="surface-card p-5">
             <div className="flex items-center justify-between mb-2">
-              <Activity className="w-8 h-8 text-yellow-400" />
-              <div className="text-3xl font-bold text-yellow-400">{stats.candidates}</div>
+              <Activity className="w-4 h-4 text-[var(--status-candidate)]" strokeWidth={1.5} />
+              <div className="text-2xl font-mono font-medium tabular-nums text-[var(--status-candidate)]">{stats.candidates}</div>
             </div>
-            <div className="text-sm text-slate-400">Candidates</div>
-            <div className="text-xs text-yellow-400">Require Study</div>
+            <div className="text-xs text-[var(--text-secondary)]">Candidates</div>
           </div>
           
-          <div className="bg-gradient-to-br from-red-500/20 to-transparent p-6 rounded-xl border border-red-500/30">
+          <div className="surface-card p-5">
             <div className="flex items-center justify-between mb-2">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
-              <div className="text-3xl font-bold text-red-400">{stats.falsePositive}</div>
+              <AlertTriangle className="w-4 h-4 text-[var(--status-false-positive)]" strokeWidth={1.5} />
+              <div className="text-2xl font-mono font-medium tabular-nums text-[var(--status-false-positive)]">{stats.falsePositive}</div>
             </div>
-            <div className="text-sm text-slate-400">False Positives</div>
-            <div className="text-xs text-red-400">Filtered Out</div>
+            <div className="text-xs text-[var(--text-secondary)]">False positives</div>
           </div>
           
-          <div className="bg-gradient-to-br from-purple-500/20 to-transparent p-6 rounded-xl border border-purple-500/30">
+          <div className="surface-card p-5 col-span-2 md:col-span-1">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 text-purple-400" />
-              <div className="text-3xl font-bold text-purple-400">{stats.avgConfidence}%</div>
+              <TrendingUp className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.5} />
+              <div className="text-2xl font-mono font-medium tabular-nums text-[var(--text-primary)]">{stats.avgConfidence}%</div>
             </div>
-            <div className="text-sm text-slate-400">Avg Confidence</div>
+            <div className="text-xs text-[var(--text-secondary)]">Mean confidence</div>
           </div>
         </div>
 
@@ -205,9 +202,9 @@ export default function MissionLogbook({ planets = [], onSelectPlanet, onUpdateN
             </div>
           </div>
 
-          <button className="mt-4 flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-cyan-500 to-purple-500 text-white rounded-lg hover:shadow-lg hover:shadow-cyan-500/50 transition-all font-semibold">
-            <Download className="w-4 h-4" />
-            Export Mission Data
+          <button className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[var(--text-primary)] text-[var(--bg-deep)] rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
+            <Download className="w-4 h-4" strokeWidth={1.5} />
+            Export mission data
           </button>
         </div>
 

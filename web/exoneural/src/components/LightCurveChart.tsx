@@ -1,50 +1,53 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import React, { useMemo } from 'react';
+import {
+  ComposedChart,
+  Line,
+  Scatter,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+  ResponsiveContainer,
+} from 'recharts';
 
 const LightCurveChart: React.FC = () => {
-  // Generate dummy light curve data showing a transit
-  const generateLightCurveData = () => {
-    const data = [];
+  const data = useMemo(() => {
+    const points = [];
     const totalPoints = 100;
     const transitStart = 40;
     const transitEnd = 60;
-    const transitDepth = 0.02; // 2% brightness drop
-    
+    const transitDepth = 0.02;
+
     for (let i = 0; i < totalPoints; i++) {
-      let brightness = 1.0;
-      
-      // Add some noise
-      brightness += (Math.random() - 0.5) * 0.005;
-      
-      // Create transit dip
+      let modelFlux = 1.0;
       if (i >= transitStart && i <= transitEnd) {
         const transitProgress = (i - transitStart) / (transitEnd - transitStart);
         const transitShape = Math.sin(transitProgress * Math.PI);
-        brightness -= transitDepth * transitShape;
+        modelFlux -= transitDepth * transitShape;
       }
-      
-      data.push({
-        time: i * 0.1, // Time in days
-        brightness: brightness,
-        normalized: brightness
+
+      const noise = Math.sin(i * 1.9) * 0.0018 + Math.cos(i * 0.7) * 0.0011;
+      const observed = modelFlux + noise;
+
+      points.push({
+        time: Number((i * 0.1).toFixed(1)),
+        brightness: Number(modelFlux.toFixed(4)),
+        observed: Number(observed.toFixed(4)),
       });
     }
-    
-    return data;
-  };
-
-  const data = generateLightCurveData();
+    return points;
+  }, []);
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-gray-800/90 backdrop-blur-sm border border-purple-500/30 rounded-lg p-3 shadow-xl">
-          <p className="text-white text-sm">
-            Time: <span className="text-cyan-400">{label.toFixed(2)} days</span>
+        <div className="bg-[var(--bg-deep)] border border-[var(--border-strong)] rounded-lg px-3 py-2 shadow-lg text-xs font-mono tabular-nums space-y-0.5">
+          <p className="text-[var(--text-secondary)]">
+            Time: <span className="text-[var(--text-primary)]">{Number(label).toFixed(1)} d</span>
           </p>
-          <p className="text-white text-sm">
-            Brightness: <span className="text-purple-400">{payload[0].value.toFixed(4)}</span>
+          <p className="text-[var(--text-secondary)]">
+            Model flux: <span className="text-[var(--accent-hover)]">{Number(payload[0].value).toFixed(4)}</span>
           </p>
         </div>
       );
@@ -53,69 +56,85 @@ const LightCurveChart: React.FC = () => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.4 }}
-      className="bg-gradient-to-br from-gray-900/80 to-purple-900/40 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 shadow-2xl"
-    >
-      <h3 className="text-2xl font-bold text-white mb-6 text-center">
-        Simulated Light Curve Data
-      </h3>
-      
-      <div className="h-80 w-full">
+    <section aria-label="Simulated transit light curve" className="surface-panel p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-hairline)]">
+        <div>
+          <h3 className="text-lg font-medium text-[var(--text-primary)]">
+            Reference Transit Light Curve
+          </h3>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Simulated normalized stellar flux showing a 2.0% planetary transit dip
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5 text-xs font-mono tabular-nums">
+          <div>
+            <span className="text-[var(--text-muted)] block">Depth</span>
+            <span className="text-[var(--text-primary)]">2.0%</span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Duration</span>
+            <span className="text-[var(--text-primary)]">2.0 d</span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">Samples</span>
+            <span className="text-[var(--text-primary)]">100</span>
+          </div>
+          <div>
+            <span className="text-[var(--text-muted)] block">S/N Ratio</span>
+            <span className="text-[var(--text-primary)]">24.8</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-            <XAxis 
-              dataKey="time" 
-              stroke="#9CA3AF"
-              fontSize={12}
-              tickFormatter={(value) => `${value.toFixed(1)}d`}
+          <ComposedChart data={data} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.08)" />
+            <XAxis
+              dataKey="time"
+              stroke="#64748B"
+              fontSize={11}
+              tickLine={false}
+              axisLine={{ stroke: 'rgba(148, 163, 184, 0.14)' }}
+              tickFormatter={(value) => `${Number(value).toFixed(1)}d`}
             />
-            <YAxis 
-              stroke="#9CA3AF"
-              fontSize={12}
-              domain={['dataMin - 0.01', 'dataMax + 0.01']}
-              tickFormatter={(value) => value.toFixed(3)}
+            <YAxis
+              stroke="#64748B"
+              fontSize={11}
+              tickLine={false}
+              axisLine={{ stroke: 'rgba(148, 163, 184, 0.14)' }}
+              domain={['dataMin - 0.004', 'dataMax + 0.004']}
+              tickFormatter={(value) => Number(value).toFixed(3)}
             />
             <Tooltip content={<CustomTooltip />} />
+            <ReferenceLine
+              x={5.0}
+              stroke="rgba(14, 165, 233, 0.35)"
+              strokeDasharray="4 4"
+            />
+            <Scatter
+              dataKey="observed"
+              fill="rgba(56, 189, 248, 0.45)"
+              isAnimationActive={false}
+            />
             <Line
               type="monotone"
               dataKey="brightness"
-              stroke="#8B5CF6"
+              stroke="#0EA5E9"
               strokeWidth={2}
               dot={false}
-              activeDot={{ 
-                r: 4, 
-                fill: '#06B6D4',
-                stroke: '#0891B2',
-                strokeWidth: 2
+              activeDot={{
+                r: 4,
+                fill: '#38BDF8',
+                stroke: '#050810',
+                strokeWidth: 2,
               }}
             />
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
-      
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-        <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-          <p className="text-gray-400">Transit Depth</p>
-          <p className="text-cyan-400 font-bold">~2.0%</p>
-        </div>
-        <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-          <p className="text-gray-400">Transit Duration</p>
-          <p className="text-purple-400 font-bold">~2.0 days</p>
-        </div>
-        <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-          <p className="text-gray-400">Data Points</p>
-          <p className="text-green-400 font-bold">100</p>
-        </div>
-      </div>
-      
-      <p className="text-gray-400 text-sm mt-4 text-center">
-        This simulated light curve shows a typical exoplanet transit signature with a characteristic brightness dip.
-      </p>
-    </motion.div>
+    </section>
   );
 };
 
