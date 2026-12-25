@@ -9,7 +9,7 @@ const Header: React.FC = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="pt-20 pb-8 text-center max-w-3xl mx-auto"
+      className="pt-28 sm:pt-24 pb-8 text-center max-w-3xl mx-auto"
     >
       <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[var(--accent)] mb-2">
         NASA Space Apps Challenge 2025 // Machine Learning Platform

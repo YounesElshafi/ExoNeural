@@ -29,35 +29,44 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onLaunch }) => {
   return (
     <section
       aria-label="ExoNeural Hero"
-      className="relative w-full min-h-[100dvh] flex flex-col justify-end overflow-hidden bg-[#050810]"
+      className="relative w-full min-h-[92dvh] sm:min-h-[88dvh] flex flex-col justify-end bg-[#050810]"
     >
       {/* Supplied Hero Background Image — scaled & positioned cleanly for both mobile & desktop */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-no-repeat bg-[length:175%_auto] bg-[position:50%_3.75rem] sm:bg-cover sm:bg-[position:50%_18%]"
-        style={{
-          backgroundImage: "url('/images/hero-bg.jpg')",
-        }}
-      />
+        className="absolute inset-0 overflow-hidden"
+      >
+        <div
+          className="w-full h-full bg-no-repeat bg-[length:175%_auto] bg-[position:50%_3.75rem] sm:bg-[length:92%_auto] lg:bg-[length:86%_auto] sm:bg-[position:50%_0.5rem]"
+          style={{
+            backgroundImage: "url('/images/hero-bg.jpg')",
+          }}
+        />
+        {/* Side & bottom atmospheric vignettes for seamless blending */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 85% at 50% 42%, transparent 45%, rgba(5, 8, 16, 0.85) 95%, #050810 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(5, 8, 16, 0.55) 0%, rgba(5, 8, 16, 0.04) 24%, rgba(5, 8, 16, 0.08) 65%, rgba(5, 8, 16, 0.94) 94%, #050810 100%)',
+          }}
+        />
+      </div>
 
-      {/* Top & bottom atmospheric vignettes for nav legibility & body transition */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(5, 8, 16, 0.55) 0%, rgba(5, 8, 16, 0.04) 24%, rgba(5, 8, 16, 0.08) 62%, rgba(5, 8, 16, 0.92) 92%, #050810 100%)',
-        }}
-      />
-
-      {/* Bottom Transparent Architectural Command Bar */}
+      {/* Bottom Architectural Command Bar — straddles the seam between Hero and next section */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-4 sm:pb-10"
+        className="relative z-20 w-full max-w-5xl mx-auto px-3 sm:px-6 translate-y-1/2"
       >
-        <div className="bg-[#050810]/35 sm:bg-transparent backdrop-blur-[2px] sm:backdrop-blur-none border border-white/25 rounded-none overflow-hidden grid grid-cols-2 lg:grid-cols-5">
+        <div className="bg-[#060B16]/75 backdrop-blur-md border border-white/25 rounded-none overflow-hidden grid grid-cols-2 lg:grid-cols-5 shadow-2xl">
           {/* Column 1: Classifier Model */}
           <div className="px-3 py-2 sm:px-4 sm:py-3 border-b border-r lg:border-b-0 border-white/20 flex flex-col justify-center">
             <label
